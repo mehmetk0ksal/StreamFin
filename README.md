@@ -70,6 +70,10 @@ Bu alan boşken uygulama sekiz yapımlık yerel önizleme kataloğunu gösterir.
 3. Dizinin kendisine, **1. Sezon** sayfasına ve ilk bölüm **Openings**’e ayrı ayrı 1–10 puan verin. İsterseniz puanla birlikte bir inceleme yazın. Her sayfada o içeriğin görünür topluluk değerlendirmeleri ve puan ortalaması yer alır. [İlk bölüm](http://localhost:3000/movies/tv/87739?season=1&episode=1)
 4. **Arşivim** sayfasında kişisel kayıtlarınızı arayabilir, değerlendirmelerinizi düzenleyebilir, izleme durumunu değiştirebilir veya bir kaydı silebilirsiniz. [Kişisel arşiv](http://localhost:3000/movies/library)
 
+### Yorum moderasyonu
+
+`admin` rolündeki kullanıcılar [Yönetim sayfasında](http://localhost:3000/admin) bir değerlendirmeyi gerekçe girerek gizleyebilir veya yeniden yayımlayabilir. Gizlenen değerlendirme topluluk listesinden ve puan ortalamasından çıkar. Yazar, kaydı **Arşivim** sayfasında görmeye devam eder. Her görünürlük değişikliği, yönetici kimliği ve gerekçesiyle `moderation_logs` tablosuna kaydedilir.
+
 ## İsteğe bağlı yerel PostgreSQL
 
 Kendi veritabanınızda bağımsız çalışmak isterseniz `.env.local` içindeki `DATABASE_URL` için yerel bağlantınızı kullanın. Ortak veritabanından geçiyorsanız 2. adımdaki oturum anahtarını yenileme işlemini uygulayın. Ardından geliştirme sunucusunu yeniden başlatın. Bu veritabanındaki kayıtlar yerel diskinizde kalır.

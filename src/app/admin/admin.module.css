@@ -1,0 +1,30 @@
+.card {
+  display: grid;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+
+.byline, .pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.byline { font-size: 14px; }
+.text { white-space: pre-wrap; color: #d2dce7; }
+.pages { justify-content: center; margin-top: 12px; }
+
+.visibility {
+  border-radius: 6px;
+  padding: 3px 10px;
+  background: #163b36;
+  color: #a0e6cd;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.visibility[data-hidden='true'] {
+  background: #3a3021;
+  color: #f4cb8e;
+}
