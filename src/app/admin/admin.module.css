@@ -28,3 +28,191 @@
   background: #3a3021;
   color: #f4cb8e;
 }
+
+.tabBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid #293647;
+  padding-bottom: 14px;
+  margin-bottom: 24px;
+}
+
+.tabBtn {
+  border-radius: 8px;
+  padding: 9px 15px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid #304157;
+  background: #131d29;
+  color: #b7c4d4;
+}
+
+.tabBtn:hover {
+  background: #1b293a;
+  color: #edf3fa;
+}
+
+.tabBtnActive {
+  background: #153745;
+  border-color: #67dee9;
+  color: #67dee9;
+}
+
+.sectionStack {
+  display: grid;
+  gap: 20px;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 12px;
+}
+
+.kpiCard {
+  background: #131d29;
+  border: 1px solid #293647;
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 6px;
+}
+
+.kpiValue {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: #edf3fa;
+}
+
+.kpiLabel {
+  font-size: 12.5px;
+  color: #9fb0c3;
+}
+
+.kpiSub {
+  font-size: 12px;
+  color: #67dee9;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #233041;
+  vertical-align: top;
+}
+
+.table th {
+  color: #9fb0c3;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.table tbody tr:hover {
+  background: rgba(103, 222, 233, 0.04);
+}
+
+.codeBlock {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #091018;
+  border: 1px solid #253447;
+  color: #c5e8f3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.viewNameCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  color: #8ee5f0;
+  background: #0d1a26;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid #233d4f;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.statusExists {
+  background: #143b31;
+  color: #97edd2;
+  border: 1px solid #266c5a;
+}
+
+.statusMissing {
+  background: #2c2530;
+  color: #c9bfd1;
+  border: 1px solid #483d50;
+}
+
+.actionTag {
+  display: inline-flex;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 650;
+  background: #1d2d40;
+  color: #b7d7f0;
+}
+
+.actionHide {
+  background: #3a3021;
+  color: #f4cb8e;
+}
+
+.actionUnhide {
+  background: #163b36;
+  color: #a0e6cd;
+}
+
+.actionDelete {
+  background: #3d2128;
+  color: #ffb4b4;
+}
+
+.detailsBox summary {
+  color: #67dee9;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 820px) {
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+}
