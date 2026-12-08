@@ -74,6 +74,29 @@ Bu alan boşken uygulama sekiz yapımlık yerel önizleme kataloğunu gösterir.
 
 `admin` rolündeki kullanıcılar [Yönetim sayfasında](http://localhost:3000/admin) bir değerlendirmeyi gerekçe girerek gizleyebilir veya yeniden yayımlayabilir. Gizlenen değerlendirme topluluk listesinden ve puan ortalamasından çıkar. Yazar, kaydı **Arşivim** sayfasında görmeye devam eder. Her görünürlük değişikliği, yönetici kimliği ve gerekçesiyle `moderation_logs` tablosuna kaydedilir.
 
+## Video modülü (YouTube entegrasyonu ve kayıtlı video listeleri)
+
+### Canlı YouTube araması
+
+Anahtar kelimeyle canlı YouTube araması yapmak için kendi Google Cloud projenizden oluşturduğunuz **YouTube Data API v3** anahtarını `.env.local` dosyanıza ekleyin ve geliştirme sunucusunu yeniden başlatın. Her ekip üyesi kendi API anahtarını kullanmalıdır.
+
+```env
+YOUTUBE_API_KEY="[KENDI_YOUTUBE_API_ANAHTARINIZ]"
+```
+
+- `YOUTUBE_API_KEY` tanımlı değilken [Videolar sayfası](http://localhost:3000/videos) örnek önizleme videolarını gösterir; ayrıca doğrudan bir YouTube video bağlantısı veya 11 karakterlik video kimliği yapıştırarak resmi gömülü oynatıcıda izleyebilir ve veritabanına kaydedebilirsiniz.
+- YouTube Data API kotasını korumak için aramalar yalnızca form gönderildiğinde çalışır ve sonuçlar sunucu tarafında 10 dakika önbelleğe alınır.
+- Videolar yalnızca resmi YouTube IFrame Player üzerinden oynatılır; medya dosyası barındırma veya indirme yapılmaz. Giriş yapmış kullanıcılar `saved_videos` tablosunda kendi video referanslarını ve kişisel notlarını oluşturabilir, filtreleyebilir, güncelleyebilir ve silebilir.
+
+## Yönetim paneli, raporlama ve rapor view yönetimi (Admin)
+
+`admin` rolündeki kullanıcılar [Yönetim Paneli](http://localhost:3000/admin) üzerinden dört sekmeye erişebilir (tüm API uç noktaları sunucu tarafında `requireAdmin()` ile korunur):
+
+1. **Değerlendirme Moderasyonu:** Değerlendirmeleri gerekçe girerek gizleme veya yeniden yayımlama.
+2. **Moderasyon Kayıtları:** `moderation_logs`, `users` ve `media_reviews` tablolarını birleştiren denetim günlüğü ve işlem türü filtresi.
+3. **Veritabanı Raporları (DQL):** `SELECT`, `JOIN`, `GROUP BY`, `AVG` ve `COUNT` sorgularıyla platform özeti, en çok değerlendirilen içerikler, kullanıcı etkinlik dağılımı, izleme listesi durumları ve en çok kaydedilen YouTube videoları/kanalları.
+4. **Rapor View Yönetimi (DDL):** Yalnızca önceden tanımlı `vw_streamfin_*` rapor görünümleri için `CREATE OR REPLACE VIEW`, `DROP VIEW IF EXISTS` ve canlı `SELECT` önizleme işlemleri. Referans SQL tanımları `db/views/predefined_report_views.sql` dosyasında, ek indeks migration'ı ise `db/migrations/002_videos_and_admin_indexes.sql` dosyasındadır.
+
 ## İsteğe bağlı yerel PostgreSQL
 
 Kendi veritabanınızda bağımsız çalışmak isterseniz `.env.local` içindeki `DATABASE_URL` için yerel bağlantınızı kullanın. Ortak veritabanından geçiyorsanız 2. adımdaki oturum anahtarını yenileme işlemini uygulayın. Ardından geliştirme sunucusunu yeniden başlatın. Bu veritabanındaki kayıtlar yerel diskinizde kalır.
