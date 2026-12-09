@@ -2,11 +2,20 @@
 
 Geliştirme sunucusu bilgisayarınızda çalışır ve ekibin ortak Supabase PostgreSQL veritabanına bağlanır. Yeni kurulum için Node.js 24 kullanın.
 
-## 1. Repoyu Klonlayın ve Paketleri Kurun
+Tüm modüller PostgreSQL’e `pg` sürücüsü üzerinden elle yazılmış SQL ile erişir. Sorgularda kullanıcıdan alınan değerler `$1`, `$2` gibi parametrelerle bağlanır. Rapor görünümlerini oluşturmak, kaldırmak ve önizlemek için sunucu `src/lib/admin-views.ts` içindeki önceden tanımlı SQL komutlarını kullanır.
+
+## 1. Projeyi açın ve paketleri kurun
+
+Teslim edilen kaynak klasörünü açın veya Git ile çalışıyorsanız repoyu klonlayın.
 
 ```bash
 git clone https://github.com/mehmetk0ksal/StreamFin
 cd StreamFin
+```
+
+Git ile çalışıyorsanız elle yazılmış SQL değişikliklerini içeren sürümü seçin. Örneğin klonunuzda `kerem/manual-sql` dalı varsa `git switch kerem/manual-sql` komutunu kullanın. Proje kökünde paketleri kurun.
+
+```bash
 npm install
 ```
 
@@ -30,7 +39,7 @@ node --env-file=.env.local -e "if (process.env.JWT_SECRET === undefined) require
 
 ## 3. Sunucuyu Başlatın
 
-`npm run dev`, Prisma istemcisini otomatik olarak üretir ve geliştirme sunucusunu başlatır. Çalışan sunucunun yeni bağlantıyı kullanması için `.env.local` değişikliğinden sonra yeniden başlatın.
+`npm run dev` geliştirme sunucusunu başlatır. Üretim derlemesini almak için `npm run build` kullanın. `.env.local` dosyasındaki bağlantıyı değiştirdiğinizde geliştirme sunucusunu yeniden başlatın.
 
 ```bash
 npm run dev
@@ -52,6 +61,8 @@ ORDER BY ad;
 ```
 
 ## Film ve dizi modülü
+
+Kişisel inceleme ve izleme listesi işlemlerinde `requireAuth()` oturumu doğrular ve sorgular oturumdaki `user_id` ile sınırlandırılır. Yorum moderasyonunda `requireAdmin()` kullanıcının veritabanındaki rolünü denetler.
 
 ### Canlı TMDB kataloğu
 
@@ -111,8 +122,14 @@ DATABASE_URL="postgresql://[KULLANICI]:[PAROLA]@127.0.0.1:[PORT]/streamfin"
 & '.\.streamfin-local\node_modules\@embedded-postgres\windows-x64\native\bin\pg_ctl.exe' -D '.\.streamfin-local\data' -l '.\.streamfin-local\postgres.log' start
 ```
 
-Sıfırdan yerel kurulum için önce boş bir `streamfin` veritabanı oluşturun. `DATABASE_URL` değerinin bu boş **yerel** veritabanını gösterdiğini doğruladıktan sonra tabloları ve indeksleri bir kez kurun.
+Sıfırdan kurulumda önce yerel PostgreSQL sunucusunda boş bir `streamfin` veritabanı oluşturun. Proje kökünde aşağıdaki PowerShell komutunu çalıştırın. `5432` ve `postgres` yerine `.env.local` içindeki yerel bağlantınızın portunu ve kullanıcı adını yazın. `psql` gerektiğinde parolayı sorar.
 
-```bash
-npx prisma db execute --file db/schema.sql
+```powershell
+psql -X -h 127.0.0.1 -p 5432 -U postgres -d streamfin -v ON_ERROR_STOP=1 `
+  -c 'BEGIN' -f .\db\schema.sql -c 'COMMIT' `
+  -f .\db\migrations\002_videos_and_admin_indexes.sql
 ```
+
+SQL düzenleyicisi kullanıyorsanız (örneğin pgAdmin Query Tool), aynı boş **yerel** veritabanına bağlanın. Önce `db/schema.sql` dosyasını, başarıyla tamamlandığında `db/migrations/002_videos_and_admin_indexes.sql` dosyasını açıp çalıştırın. Şema, `001_media_library_indexes.sql` içindeki film ve dizi indekslerini zaten oluşturur. `002` ise video ve moderasyon indekslerini ekler.
+
+`db/schema.sql` yalnızca ilk kurulum içindir. StreamFin tabloları zaten kuruluysa eksik indeksleri eklemek için `db/migrations/001_media_library_indexes.sql` ve ardından `db/migrations/002_videos_and_admin_indexes.sql` dosyalarını çalıştırabilirsiniz. Her ikisi de `CREATE INDEX IF NOT EXISTS` kullanır. Ortak Supabase veritabanındaki değişiklikleri ekiple birlikte planlayın.

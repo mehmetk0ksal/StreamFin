@@ -1,18 +1,34 @@
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '@/generated/prisma/client';
-import { pool } from './db';
+import type { QueryResultRow } from 'pg';
+import { pool, query } from './db';
 
-const globals = globalThis as typeof globalThis & { libraryPrisma?: PrismaClient };
-const prisma = globals.libraryPrisma ?? new PrismaClient({ adapter: new PrismaPg(pool) });
-if (process.env.NODE_ENV !== 'production') globals.libraryPrisma = prisma;
-
-// Callers supply SQL templates with numbered placeholders. Values are always bound separately.
-export function libraryQuery<T>(sql: string, params: unknown[] = []): Promise<T[]> {
-  return prisma.$queryRawUnsafe<T[]>(sql, ...params);
+export async function libraryQuery<Row extends QueryResultRow>(sql: string, params?: unknown[]): Promise<Row[]> {
+  const result = await query<Row>(sql, params);
+  return result.rows;
 }
 
-export function libraryTransaction<T>(work: (run: typeof libraryQuery) => Promise<T>): Promise<T> {
-  return prisma.$transaction((tx) =>
-    work(<Row>(sql: string, params: unknown[] = []) => tx.$queryRawUnsafe<Row[]>(sql, ...params))
-  );
+export async function libraryTransaction<T>(work: (run: typeof libraryQuery) => Promise<T>): Promise<T> {
+  const client = await pool.connect();
+  let discardClient = false;
+
+  async function run<Row extends QueryResultRow>(sql: string, params?: unknown[]): Promise<Row[]> {
+    const result = await client.query<Row>(sql, params);
+    return result.rows;
+  }
+
+  try {
+    await client.query('BEGIN');
+    const result = await work(run);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // A failed rollback leaves the connection unsafe to reuse.
+      discardClient = true;
+    }
+    throw error;
+  } finally {
+    client.release(discardClient);
+  }
 }
